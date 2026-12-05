@@ -4,16 +4,16 @@ import entity.Item;
 import entity.Pet;
 import use_case.adopt_pet.AdoptPetDataAccessInterface;
 import use_case.interact_with_pet.PetDataAccessInterface;
-import use_case.play_with_pet.PlayWithPetDataAccessInterface;
 import use_case.purchase_pet_item.PurchasePetItemDataAccessInterface;
 import use_case.use_pet_item.UsePetItemDataAccessInterface;
+import use_case.frisbee_game.FrisbeeGameDataAccessInterface;
 import java.time.Clock;
 
 public class StoredPetDataAccessObject
         implements PetDataAccessInterface,
         AdoptPetDataAccessInterface,
-        PlayWithPetDataAccessInterface,
-        UsePetItemDataAccessInterface {
+        UsePetItemDataAccessInterface,
+        FrisbeeGameDataAccessInterface {
 
     private final FileBudgetDataAccessObject store;
     private final PurchasePetItemDataAccessInterface itemCatalogue;

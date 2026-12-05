@@ -5,7 +5,6 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import use_case.adopt_pet.AdoptPetDataAccessInterface;
 import use_case.interact_with_pet.PetDataAccessInterface;
-import use_case.play_with_pet.PlayWithPetDataAccessInterface;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -20,8 +19,7 @@ import java.util.Map;
 
 public class FilePetDataAccessObject
         implements PetDataAccessInterface,
-        AdoptPetDataAccessInterface,
-        PlayWithPetDataAccessInterface {
+        AdoptPetDataAccessInterface {
 
     private final Path filePath;
     private final Map<String, Pet> petsByOwner = new HashMap<>();

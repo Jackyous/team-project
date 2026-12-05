@@ -28,11 +28,11 @@ public class InteractWithPetView extends JPanel
     private final JLabel hungerLabel = new JLabel();
     private final JLabel happinessLabel = new JLabel();
     private final JLabel healthLabel = new JLabel();
-    private final JButton playButton = new JButton("Play");
     private final JButton feedButton = new JButton("Feed");
     private final JButton medicineButton = new JButton("Give Medicine");
     private final JLabel errorLabel = new JLabel();
     private final JButton backButton = new JButton("Back to Main Menu");
+    private final JButton frisbeeButton = new JButton("Play Frisbee");
     private final StatBar hungerBar = new StatBar();
     private final StatBar happinessBar = new StatBar();
     private final StatBar healthBar = new StatBar();
@@ -74,11 +74,11 @@ public class InteractWithPetView extends JPanel
         // The card draws its own background, so its contents are see-through.
         imagePanel.setOpaque(false);
 
-        // Under the card: the three actions and any error.
+        // Under the card: pet actions, including the frisbee game, and any error.
         JPanel actions = new JPanel(new GridLayout(1, 3, 10, 0));
-        actions.add(playButton);
         actions.add(feedButton);
         actions.add(medicineButton);
+        actions.add(frisbeeButton);
 
         ThemeManager.setMessageColor(errorLabel, "App.error");
         errorLabel.setHorizontalAlignment(SwingConstants.CENTER);
@@ -157,10 +157,6 @@ public class InteractWithPetView extends JPanel
         }
     }
 
-    public void setPlayAction(Runnable action) {
-        playButton.addActionListener(evt -> action.run());
-    }
-
     public void setFeedAction(Runnable action) { feedButton.addActionListener(event -> action.run()); }
 
     public void setMedicineAction(Runnable action) { medicineButton.addActionListener(event -> action.run()); }
@@ -236,6 +232,20 @@ public class InteractWithPetView extends JPanel
                 }
             }
         }.execute();
+    }
+
+    public void setFrisbeeAction(Runnable action) {
+        frisbeeButton.addActionListener(event -> action.run());
+    }
+
+    public Image getPetImage() {
+        Icon icon = imageLabel.getIcon();
+
+        if (icon instanceof ImageIcon) {
+            return ((ImageIcon) icon).getImage();
+        }
+
+        return null;
     }
 
     @Override

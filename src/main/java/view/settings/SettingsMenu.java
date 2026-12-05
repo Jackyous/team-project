@@ -13,7 +13,7 @@ public final class SettingsMenu {
             "",
             "YOUR PET",
             "- Select a picture and adopt your pet.",
-            "- Use Play, Feed and Give Medicine to look after your pet.",
+            "- Use Play Frisbee, Feed and Give Medicine to look after your pet.",
             "- Check its hunger, happiness and health " +
                     "(each out of 10, note that the higher the hunger is, the more your pet feels hungry).",
             "- You can try to talk with your pet.",

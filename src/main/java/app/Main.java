@@ -30,15 +30,14 @@ public class Main {
                 .addSetBudgetUseCase()
                 .addAdoptPetView()
                 .addInteractWithPetView()
+                .addFrisbeeGameView()
                 .addInteractWithPetUseCase()
                 .addGetPetPictureUseCase()
                 .addAdoptPetUseCase()
-                .addPlayWithPetUseCase()
                 .addPetShopView()
                 .addPurchasePetItemUseCase()
                 .addOpenPetShopUseCase()
                 .addUsePetItemUseCase()
-                .addPlayWithPetUseCase()
                 .addChatWithPetUseCase()
                 .build();
 
