@@ -41,9 +41,15 @@ public class SetBudgetInteractor implements SetBudgetInputBoundary {
         String limitText = inputData.getDailyLimitText();
         String balanceText = inputData.getBalanceText();
 
-        if (isBlank(username) || isBlank(limitText)) {
+        if (isBlank(username)) {
             presenter.prepareFailView(
-                    "Username and daily budget are required.");
+                    "Username is required.");
+            return;
+        }
+
+        if (isBlank(limitText)) {
+            presenter.prepareFailView(
+                    "daily budget cannot be empty.");
             return;
         }
 

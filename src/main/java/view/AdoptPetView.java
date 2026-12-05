@@ -6,6 +6,7 @@ import interface_adapter.adopt_pet.AdoptPetViewModelListener;
 import interface_adapter.get_pet_picture.GetPetPictureController;
 import interface_adapter.adopt_pet.AdoptPetController;
 
+import java.awt.event.KeyEvent;
 import java.util.concurrent.ExecutionException;
 import javax.swing.*;
 import java.awt.*;
@@ -123,7 +124,6 @@ public class AdoptPetView extends JPanel
         add(namePanel);
         add(errorLabel);
         add(buttons);
-
 
         speciesInput.addActionListener(evt -> {
             if (!updatingFields) {

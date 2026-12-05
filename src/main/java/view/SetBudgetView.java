@@ -85,6 +85,9 @@ public class SetBudgetView extends JPanel implements SetBudgetViewModelListener 
         }
 
         refreshDate();
+
+        KeyShortcuts.bindEscape(this, back);
+        KeyShortcuts.bindEnter(this, save);
     }
 
     private static void onTextChange(JTextField field, Runnable action) {

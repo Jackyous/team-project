@@ -2,6 +2,7 @@ package view;
 import interface_adapter.view_budget_progress.*;
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.KeyEvent;
 
 public class ViewBudgetProgressView extends JPanel {
     private final ViewBudgetProgressViewModel viewModel;
@@ -38,6 +39,10 @@ public class ViewBudgetProgressView extends JPanel {
         back.addActionListener(event -> backAction.run());
         viewModel.addListener(this::stateChanged);
         stateChanged();
+
+        KeyShortcuts.bindLetter(this, KeyEvent.VK_H, history);
+        KeyShortcuts.bindLetter(this, KeyEvent.VK_R, refresh);
+        KeyShortcuts.bindEscape(this, back);
     }
     public void setController(ViewBudgetProgressController controller) {
         this.controller = controller;

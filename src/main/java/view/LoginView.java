@@ -126,6 +126,8 @@ public class LoginView extends JPanel implements ActionListener, LoginViewModelL
         this.add(loginErrorField);
         this.add(passwordInfo);
         this.add(buttons);
+
+        KeyShortcuts.bindEnter(this, logIn);
     }
 
     /**

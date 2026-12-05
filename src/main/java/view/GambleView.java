@@ -121,6 +121,9 @@ public final class GambleView extends JPanel {
         stateChanged();
         updateButtons();
         setPreferredSize(new Dimension(700, 590));
+
+        KeyShortcuts.bindEnter(this, play);
+        KeyShortcuts.bindEscape(this, back);
     }
 
     public void setController(GambleController controller) { this.controller = controller; updateButtons(); }

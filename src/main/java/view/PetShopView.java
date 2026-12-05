@@ -57,6 +57,8 @@ public class PetShopView extends JPanel
         add(backButton);
 
         stateChanged();
+
+        KeyShortcuts.bindEscape(this, backButton);
     }
 
     private void purchaseItem(String itemId) {

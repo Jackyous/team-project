@@ -143,6 +143,9 @@ public class RecordTransactionView extends JPanel
 
         this.recordTransactionViewModel.addListener(this);
         stateChanged();
+
+        KeyShortcuts.bindEscape(this, backButton);
+        KeyShortcuts.bindEnter(this, saveButton);
     }
 
     @Override

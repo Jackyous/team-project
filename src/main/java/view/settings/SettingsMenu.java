@@ -1,5 +1,7 @@
 package view.settings;
 
+import view.KeyShortcuts;
+
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.concurrent.ExecutionException;
@@ -102,6 +104,8 @@ public final class SettingsMenu {
         settings.addSeparator();
         settings.add(instructions);
         menuBar.add(settings);
+
+        Runnable removeTabShortcut = KeyShortcuts.bindTabToMenu(window, settings);
 
         window.addWindowListener(new WindowAdapter() {
             @Override
