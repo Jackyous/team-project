@@ -3,6 +3,7 @@ package data_access;
 import entity.Budget;
 import entity.Transaction;
 import entity.Wallet;
+import entity.BudgetCategory;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import use_case.set_budget.SetBudgetDataAccessInterface;
@@ -145,7 +146,35 @@ public class FileBudgetDataAccessObject implements SetBudgetDataAccessInterface,
             entry.put("budgetHistory", new JSONObject());
         }
         entry.getJSONObject("budgetHistory").put(date.toString(), budget.getLimit().toPlainString());
+
+        // Categories take effect immediately, so they live outside the dated history.
+        // An array keeps the order the user typed them in (the dropdown will use it).
+        JSONArray savedCategories = new JSONArray();
+        for (BudgetCategory category : budget.getCategories()) {
+            savedCategories.put(new JSONObject()
+                    .put("name", category.getName())
+                    .put("amount", category.getAllocation().toPlainString()));
+        }
+        entry.put("categories", savedCategories);
         save(next);
+    }
+
+    public synchronized List<BudgetCategory> getCategories(String username) {
+        JSONArray saved = account(username).optJSONArray("categories");
+        List<BudgetCategory> result = new ArrayList<>();
+        if (saved == null) {
+            return result;
+        }
+        try {
+            for (int i = 0; i < saved.length(); i++) {
+                JSONObject record = saved.getJSONObject(i);
+                result.add(new BudgetCategory(record.getString("name"),
+                        new BigDecimal(record.getString("amount"))));
+            }
+        } catch (RuntimeException exception) {
+            throw new IllegalStateException("Could not read the saved budget categories.", exception);
+        }
+        return result;
     }
 
     @Override

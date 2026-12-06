@@ -1,5 +1,8 @@
 package interface_adapter.set_budget;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * The state for the Set Budget View.
  */
@@ -10,6 +13,7 @@ public class SetBudgetState {
     private String errorMessage = "";
     private String successMessage = "";
     private boolean balanceInitialized;
+    private List<SetBudgetCategoryRow> categories = new ArrayList<>();
 
 
     public SetBudgetState(SetBudgetState copy) {
@@ -19,6 +23,7 @@ public class SetBudgetState {
         errorMessage = copy.errorMessage;
         successMessage = copy.successMessage;
         balanceInitialized = copy.balanceInitialized;
+        categories = new ArrayList<>(copy.categories);
     }
 
     public SetBudgetState() {
@@ -71,5 +76,13 @@ public class SetBudgetState {
 
     public void setBalanceInitialized(boolean balanceInitialized) {
         this.balanceInitialized = balanceInitialized;
+    }
+
+        public List<SetBudgetCategoryRow> getCategories() {
+        return List.copyOf(categories);
+    }
+
+    public void setCategories(List<SetBudgetCategoryRow> categories) {
+        this.categories = new ArrayList<>(categories);
     }
 }

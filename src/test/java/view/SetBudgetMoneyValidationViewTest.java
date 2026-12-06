@@ -32,7 +32,8 @@ class SetBudgetMoneyValidationViewTest {
                     new SetBudgetPresenter(new ViewManagerModel(), model, new LoggedInViewModel()))));
             List<JTextField> fields = new ArrayList<>();
             collectFields(view, fields);
-            assertEquals(2, fields.size());
+            // Daily budget, starting balance, then the category name and amount fields.
+            assertEquals(4, fields.size());
             JTextField dailyBudget = fields.get(0);
             JTextField startingBalance = fields.get(1);
 
