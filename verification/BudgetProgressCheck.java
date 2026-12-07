@@ -1,8 +1,8 @@
-import dataaccess.*;
+import data_access.*;
 import entity.Transaction;
-import interfaceadapter.viewbudgetprogress.*;
-import usecase.recordtransaction.*;
-import usecase.viewbudgetprogress.*;
+import interface_adapter.view_budget_progress.*;
+import use_case.record_transaction.*;
+import use_case.view_budget_progress.*;
 import view.ViewBudgetProgressView;
 import java.math.BigDecimal;
 import java.time.*;

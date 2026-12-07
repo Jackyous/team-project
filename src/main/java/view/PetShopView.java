@@ -1,83 +1,88 @@
 package view;
 
-import interfaceadapter.petshop.PetShopState;
-import interfaceadapter.petshop.PetShopViewModel;
-import interfaceadapter.petshop.PetShopViewModelListener;
-import interfaceadapter.purchasepetitem.PurchasePetItemController;
-import javax.swing.BoxLayout;
-import javax.swing.JButton;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
+import interface_adapter.pet_shop.PetShopState;
+import interface_adapter.pet_shop.PetShopViewModel;
+import interface_adapter.pet_shop.PetShopViewModelListener;
+import interface_adapter.purchase_pet_item.PurchasePetItemController;
 
-/** Displays the pet shop screen and handles its user interactions. */
-public class PetShopView extends JPanel implements PetShopViewModelListener {
+import javax.swing.*;
 
-  private final PetShopViewModel viewModel;
+public class PetShopView extends JPanel
+        implements PetShopViewModelListener {
 
-  private final JLabel coinLabel = new JLabel();
-  private final JLabel foodQuantityLabel = new JLabel();
-  private final JLabel medicineQuantityLabel = new JLabel();
-  private final JLabel messageLabel = new JLabel();
+    private final PetShopViewModel viewModel;
 
-  private final JButton backButton = new JButton("Back to Main Menu");
+    private final JLabel coinLabel = new JLabel();
+    private final JLabel foodQuantityLabel = new JLabel();
+    private final JLabel medicineQuantityLabel = new JLabel();
+    private final JLabel messageLabel = new JLabel();
 
-  private PurchasePetItemController purchaseController;
+    private final JButton backButton =
+            new JButton("Back to Main Menu");
 
-  /** Builds the screen and connects its view-model notifications. */
-  public PetShopView(PetShopViewModel viewModel) {
-    this.viewModel = viewModel;
-    viewModel.addListener(this);
+    private PurchasePetItemController purchaseController;
 
-    setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+    public PetShopView(PetShopViewModel viewModel) {
+        this.viewModel = viewModel;
+        viewModel.addListener(this);
 
-    add(new JLabel("Pet Item Shop"));
-    add(coinLabel);
+        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
-    JPanel foodPanel = new JPanel();
-    JButton buyFoodButton = new JButton("Buy Food");
+        add(new JLabel("Pet Item Shop"));
+        add(coinLabel);
 
-    foodPanel.add(new JLabel("Basic Food — 3 coins"));
-    foodPanel.add(foodQuantityLabel);
-    foodPanel.add(buyFoodButton);
-    add(foodPanel);
+        JPanel foodPanel = new JPanel();
+        JButton buyFoodButton = new JButton("Buy Food");
 
-    JPanel medicinePanel = new JPanel();
-    JButton buyMedicineButton = new JButton("Buy Medicine");
+        foodPanel.add(new JLabel("Basic Food — 3 coins"));
+        foodPanel.add(foodQuantityLabel);
+        foodPanel.add(buyFoodButton);
+        add(foodPanel);
 
-    medicinePanel.add(new JLabel("Basic Medicine — 5 coins"));
-    medicinePanel.add(medicineQuantityLabel);
-    medicinePanel.add(buyMedicineButton);
-    add(medicinePanel);
+        JPanel medicinePanel = new JPanel();
+        JButton buyMedicineButton = new JButton("Buy Medicine");
 
-    buyFoodButton.addActionListener(event -> purchaseItem("basic_food"));
+        medicinePanel.add(new JLabel("Basic Medicine — 5 coins"));
+        medicinePanel.add(medicineQuantityLabel);
+        medicinePanel.add(buyMedicineButton);
+        add(medicinePanel);
 
-    buyMedicineButton.addActionListener(event -> purchaseItem("basic_medicine"));
+        buyFoodButton.addActionListener(
+                event -> purchaseItem("basic_food"));
 
-    add(messageLabel);
-    add(backButton);
+        buyMedicineButton.addActionListener(
+                event -> purchaseItem("basic_medicine"));
 
-    stateChanged();
-  }
+        add(messageLabel);
+        add(backButton);
 
-  private void purchaseItem(String itemId) {
-    purchaseController.execute(viewModel.getState().getUsername(), itemId);
-  }
+        stateChanged();
+    }
 
-  public void setPurchaseController(PurchasePetItemController purchaseController) {
-    this.purchaseController = purchaseController;
-  }
+    private void purchaseItem(String itemId) {
+        purchaseController.execute(
+                viewModel.getState().getUsername(),
+                itemId);
+    }
 
-  public void setBackAction(Runnable action) {
-    backButton.addActionListener(event -> action.run());
-  }
+    public void setPurchaseController(
+            PurchasePetItemController purchaseController) {
+        this.purchaseController = purchaseController;
+    }
 
-  @Override
-  public void stateChanged() {
-    PetShopState state = viewModel.getState();
+    public void setBackAction(Runnable action) {
+        backButton.addActionListener(event -> action.run());
+    }
 
-    coinLabel.setText("Coins: " + state.getCoinBalance());
-    foodQuantityLabel.setText("Owned: " + state.getFoodQuantity());
-    medicineQuantityLabel.setText("Owned: " + state.getMedicineQuantity());
-    messageLabel.setText(state.getMessage());
-  }
+    @Override
+    public void stateChanged() {
+        PetShopState state = viewModel.getState();
+
+        coinLabel.setText("Coins: " + state.getCoinBalance());
+        foodQuantityLabel.setText(
+                "Owned: " + state.getFoodQuantity());
+        medicineQuantityLabel.setText(
+                "Owned: " + state.getMedicineQuantity());
+        messageLabel.setText(state.getMessage());
+    }
 }

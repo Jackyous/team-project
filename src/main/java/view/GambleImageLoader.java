@@ -1,11 +1,10 @@
 package view;
 
-import java.io.IOException;
+import use_case.gamble.GambleOutputData;
 import javax.swing.Icon;
-import usecase.gamble.GambleOutputData;
+import java.io.IOException;
 
-/** Loads an icon for a completed gambling result. */
 @FunctionalInterface
 public interface GambleImageLoader {
-  Icon load(GambleOutputData output) throws IOException;
+    Icon load(GambleOutputData output) throws IOException;
 }
