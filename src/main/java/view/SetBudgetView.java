@@ -155,6 +155,9 @@ public class SetBudgetView extends JPanel implements SetBudgetViewModelListener 
     public void stateChanged() {
         final SetBudgetState state = setBudgetViewModel.getState();
         refreshDate();
+        refreshCategoryList();
+        categoryNameField.setText("");
+        categoryAmountField.setText("");
 
         if (!dailyLimitField.getText().equals(state.getDailyLimit())) {
             dailyLimitField.setText(state.getDailyLimit());
