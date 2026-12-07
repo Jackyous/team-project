@@ -126,17 +126,19 @@ Keep **Store as project file** unchecked for a configuration containing credenti
 
 ### 3. Configure optional API features
 
-In that configuration's **Environment variables** editor, add the variables needed for the features you want to use. Replace the placeholders below with your actual values; do not enter quotation marks around the values in the editor.
+For graders: retrieve the Google OAuth credentials and the replacement Gemini API key from our **MarkUs submission**. Credential values are provided privately through MarkUs and are not included in this README or the GitHub repository.
 
-| Variable | Value to supply | Feature |
-|---|---|---|
-| `GOOGLE_OAUTH_CLIENT_ID` | `930092070680-rvjaml3abnj1n939vrafl3v94jgeggkc.apps.googleusercontent.com` | Google sign-in |
-| `GOOGLE_OAUTH_CLIENT_SECRET` | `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` | Google sign-in |
-| `GEMINI_API_KEY` | `your-key` | Chat with your pet |
+In the run configuration's **Environment variables** editor, add each variable below and paste its corresponding value from MarkUs. Do not include quotation marks or surrounding spaces.
 
-For Google sign-in, use credentials for a **Desktop app** OAuth client from Google Cloud. A desktop browser and internet connection are required. For pet chat, obtain a Gemini API key from [Google AI Studio](https://aistudio.google.com/api-keys); the key's project must have access and available quota for the models configured in `GeminiPetChatDataAccessObject`.
+| Variable | Feature |
+|---|---|
+| `GOOGLE_OAUTH_CLIENT_ID` | Google sign-in |
+| `GOOGLE_OAUTH_CLIENT_SECRET` | Google sign-in |
+| `GEMINI_API_KEY` | Chat with your pet |
 
-Credentials are intentionally not included in this repository. If course-provided credentials are available, obtain them through the team's agreed private channel. Do not commit keys, OAuth secrets, or a run configuration containing them.
+Use the Google client ID and secret from the same credential pair. Use the current Gemini key supplied through MarkUs; the previously exposed key was disabled and must not be reused. Google sign-in requires a desktop browser, and both API features require internet access.
+
+Keep these credentials in your local run configuration with **Store as project file** unchecked. Do not copy them into the README, source code, or any committed configuration file.
 
 The application reads these values using `System.getenv(...)`; placing them in a `.env` file alone does **not** load them. You may instead set them in your operating system's environment and restart IntelliJ so it inherits them.
 
