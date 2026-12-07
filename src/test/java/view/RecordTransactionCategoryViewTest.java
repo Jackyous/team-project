@@ -12,7 +12,6 @@ import javax.swing.JComboBox;
 import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 import javax.swing.JTextField;
-import javax.swing.JTextArea;
 import java.awt.Component;
 import java.awt.Container;
 import java.util.List;
