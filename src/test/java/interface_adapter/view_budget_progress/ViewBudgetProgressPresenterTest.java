@@ -90,4 +90,11 @@ class ViewBudgetProgressPresenterTest {
                 BigDecimal.ZERO));
         assertFalse(model.getState().getMessage().contains("Uncategorized"));
     }
+
+    @Test void fiveArgumentOutputDataDefaultsTomorrowToTodayAndHasNoCategories() {
+        ViewBudgetProgressOutputData data = new ViewBudgetProgressOutputData(day,
+                new BigDecimal("100"), new BigDecimal("5"), new BigDecimal("95"), new BigDecimal("5.0"));
+        assertEquals(0, new BigDecimal("100").compareTo(data.getTomorrowLimit()));
+        assertTrue(data.getCategories().isEmpty());
+    }
 }
