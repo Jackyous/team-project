@@ -1,6 +1,7 @@
 package entity;
 
 import java.math.BigDecimal;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -31,7 +32,7 @@ public class BudgetCategory {
             throw new IllegalArgumentException(
                     "Category name must be " + MAX_NAME_LENGTH + " characters or fewer.");
         }
-        if (RESERVED_NAMES.contains(trimmed.toLowerCase())) {
+        if (RESERVED_NAMES.contains(trimmed.toLowerCase(Locale.ROOT))) {
             throw new IllegalArgumentException("\"" + trimmed + "\" is not available as a category name.");
         }
         if (allocation == null || allocation.signum() <= 0) {

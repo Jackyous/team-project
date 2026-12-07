@@ -83,6 +83,28 @@ class AdoptPetInteractorTest {
         assertEquals("Could not save your pet. Please try again.", output.error);
     }
 
+    @Test void rejectsNullUserWithoutReadingStorage() {
+        execute(null, "CAT", "Miso", "cat.png");
+        assertRejected("Please log in before adopting.");
+        assertEquals(0, pets.reads);
+    }
+
+    @Test void rejectsNullNameAndBlankPictureWithoutSaving() {
+        execute("alice", "CAT", null, "cat.png");
+        assertRejected("Please enter a pet name.");
+        execute("alice", "CAT", "Miso", "  ");
+        assertRejected("Please choose a picture.");
+    }
+
+    @Test void conflictingSaveIsNotReportedAsSuccessfulAdoption() {
+        pets.saveFailure = new IllegalStateException("Already adopted concurrently");
+        execute("alice", "CAT", "Miso", "cat.png");
+        assertEquals(1, pets.saves);
+        assertNull(pets.saved);
+        assertNull(output.success);
+        assertEquals("Could not save your pet. Please try again.", output.error);
+    }
+
     private void execute(String user, String species, String name, String image) {
         interactor.execute(new AdoptPetInputData(user, species, name, image));
     }

@@ -99,6 +99,61 @@ class GambleInteractorTest {
         assertTrue(presenter.error.contains("account changed"));
     }
 
+    @Test void loadingBalanceDoesNotDrawOrSave() {
+        interactor.load();
+        assertEquals(20, presenter.coins);
+        assertNull(presenter.error);
+        assertNull(presenter.output);
+        assertEquals(0, draws);
+        assertEquals(0, store.saves);
+    }
+
+    @Test void nullInputAndBlankAccountCannotDraw() {
+        interactor.execute(null);
+        assertNotNull(presenter.error);
+        assertNull(presenter.output);
+        store.user = "  ";
+        interactor.load();
+        assertNull(presenter.coins);
+        assertEquals("Please sign in to gamble with coins.", presenter.error);
+        assertEquals(0, draws);
+        assertEquals(0, store.saves);
+    }
+
+    @Test void storageReadFailureDoesNotPublishStaleBalanceOrDraw() {
+        GambleCoinDataAccessInterface broken = new GambleCoinDataAccessInterface() {
+            @Override public String getCurrentUsername() { return "alice"; }
+            @Override public int getCoinBalance(String username) {
+                throw new IllegalStateException("Could not read coins");
+            }
+            @Override public void saveRound(String user, GambleResult result) { fail("Must not save"); }
+        };
+        GambleInteractor failing = new GambleInteractor(broken, gateway, presenter);
+        failing.load();
+        assertEquals("Could not read coins", presenter.error);
+        assertNull(presenter.coins);
+        failing.execute(new GambleInputData(GambleGame.COIN_FLIP, "1", 0, -1));
+        assertEquals("Could not read coins", presenter.error);
+        assertNull(presenter.output);
+        assertEquals(0, draws);
+    }
+
+    @Test void coinConflictAtCommitDoesNotAnnounceAWin() {
+        GambleCoinDataAccessInterface changed = new GambleCoinDataAccessInterface() {
+            @Override public String getCurrentUsername() { return "alice"; }
+            @Override public int getCoinBalance(String username) { return 20; }
+            @Override public void saveRound(String user, GambleResult result) {
+                throw new IllegalStateException("Your coin balance changed. Please try again.");
+            }
+        };
+        new GambleInteractor(changed, gateway, presenter)
+                .execute(new GambleInputData(GambleGame.COIN_FLIP, "1", 0, -1));
+        assertEquals(1, draws);
+        assertNull(presenter.output);
+        assertNull(presenter.coins);
+        assertEquals("Your coin balance changed. Please try again.", presenter.error);
+    }
+
     private static final class Store implements GambleCoinDataAccessInterface {
         String user = "alice";
         int balance = 20;

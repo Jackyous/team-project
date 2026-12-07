@@ -123,6 +123,25 @@ class UsePetItemInteractorTest {
         assertEquals(6, data.stored.getHunger());
     }
 
+    @Test void whitespaceAccountAndNullItemDoNotReadOrChangePet() {
+        use("  ", "food");
+        assertRejected("Please log in first.");
+        use("alice", null);
+        assertRejected("Please select an item.");
+        assertEquals(0, data.reads);
+        assertEquals(2, data.quantity);
+        assertEquals(6, data.stored.getHunger());
+    }
+
+    @Test void invalidCommitIsReportedWithoutConsumingItem() {
+        data.commitFailure = new IllegalArgumentException("Invalid item");
+        use("alice", "food");
+        assertEquals("Invalid item", output.error);
+        assertNull(output.success);
+        assertEquals(2, data.quantity);
+        assertEquals(6, data.stored.getHunger());
+    }
+
     private void use(String username, String itemId) {
         interactor.execute(new UsePetItemInputData(username, itemId));
     }
