@@ -3,7 +3,6 @@ package use_case.view_budget_progress;
 import data_access.InMemoryTransactionDataAccessObject;
 import data_access.InMemoryUserDataAccessObject;
 import entity.Transaction;
-import entity.BudgetCategory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -19,7 +18,6 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -31,7 +29,6 @@ class ViewBudgetProgressInteractorTest {
     private final InMemoryUserDataAccessObject users = new InMemoryUserDataAccessObject();
     private final InMemoryTransactionDataAccessObject transactions = new InMemoryTransactionDataAccessObject(users);
     private final Map<LocalDate, BigDecimal> limits = new HashMap<>();
-    private List<BudgetCategory> categories = List.of();
     private final Result result = new Result();
     private final ViewBudgetProgressBudgetDataAccessInterface budgets = new ViewBudgetProgressBudgetDataAccessInterface() {
         @Override public BigDecimal getDailyLimit(String username) {
@@ -41,9 +38,6 @@ class ViewBudgetProgressInteractorTest {
         @Override public BigDecimal getDailyLimit(String username, LocalDate date) {
             assertEquals("alice", username);
             return limits.get(date);
-        }
-        @Override public List<BudgetCategory> getCategories(String username) {
-            return categories;
         }
     };
 
@@ -132,33 +126,60 @@ class ViewBudgetProgressInteractorTest {
         assertEquals("Could not load budget progress. Please try again.", result.error);
     }
 
-        @Test void breaksTodaysExpensesDownByCategoryAndKeepsTheRestUncategorized() {
-        categories = List.of(new BudgetCategory("Food", new BigDecimal("40")),
-                new BudgetCategory("Fun", new BigDecimal("20")));
-        transactions.save("alice", new Transaction(new BigDecimal("12.50"), Transaction.Type.EXPENSE, today, "Lunch", "Food"));
-        transactions.save("alice", new Transaction(new BigDecimal("2.50"), Transaction.Type.EXPENSE, today, "Snack", "food"));
-        transactions.save("alice", new Transaction(new BigDecimal("25"), Transaction.Type.EXPENSE, today, "Movie", "Fun"));
-        transactions.save("alice", new Transaction(new BigDecimal("3"), Transaction.Type.EXPENSE, today, "Gum"));
-        transactions.save("alice", new Transaction(new BigDecimal("4"), Transaction.Type.EXPENSE, today, "Rent bit", "Rent"));
-        transactions.save("alice", new Transaction(new BigDecimal("99"), Transaction.Type.EXPENSE, today.minusDays(1), "Old", "Food"));
-        transactions.save("alice", new Transaction(new BigDecimal("500"), Transaction.Type.INCOME, today, "Pay", "Food"));
-
+    @ParameterizedTest @ValueSource(strings = {"0", "-1"})
+    void rejectsInvalidTomorrowBudgetInsteadOfShowingMisleadingProgress(String limit) {
+        limits.put(today.plusDays(1), new BigDecimal(limit));
         execute();
-
-        assertNull(result.error);
-        assertEquals(2, result.data.getCategories().size());
-        assertEquals("Food", result.data.getCategories().get(0).getName());
-        assertMoney("15", result.data.getCategories().get(0).getSpent());
-        assertMoney("25", result.data.getCategories().get(1).getSpent());
-        assertMoney("7", result.data.getUncategorizedSpent());
-        assertMoney("47", result.data.getSpent());
+        assertNull(result.data);
+        assertEquals("The daily budget must be greater than zero.", result.error);
     }
 
-    @Test void noCategoriesMeansNoBreakdown() {
-        transactions.save("alice", new Transaction(new BigDecimal("5"), Transaction.Type.EXPENSE, today, "Lunch", "Food"));
+    @Test void absentTomorrowBudgetDoesNotBlockTodaysProgress() {
+        limits.remove(today.plusDays(1));
         execute();
-        assertTrue(result.data.getCategories().isEmpty());
-        assertMoney("5", result.data.getSpent());
+        assertNull(result.error);
+        assertMoney("100", result.data.getRemaining());
+        assertNull(result.data.getTomorrowLimit());
+    }
+
+    @Test void fractionalPercentIsRoundedForDisplayWithoutRoundingMoney() {
+        limits.put(today, new BigDecimal("0.03"));
+        transactions.save("alice", new Transaction(new BigDecimal("0.02"), Transaction.Type.EXPENSE, today));
+        execute();
+        assertEquals(new BigDecimal("66.7"), result.data.getPercentage());
+        assertMoney("0.02", result.data.getSpent());
+        assertMoney("0.01", result.data.getRemaining());
+    }
+
+    @Test void budgetReadFailureDoesNotAppearAsMissingSetup() {
+        ViewBudgetProgressBudgetDataAccessInterface broken = new ViewBudgetProgressBudgetDataAccessInterface() {
+            @Override public BigDecimal getDailyLimit(String user) {
+                throw new IllegalStateException("Malformed budget");
+            }
+            @Override public BigDecimal getDailyLimit(String user, LocalDate date) {
+                return getDailyLimit(user);
+            }
+        };
+        new ViewBudgetProgressInteractor(transactions, broken, result, clock).execute();
+        assertNull(result.data);
+        assertEquals("Could not load budget progress. Please try again.", result.error);
+    }
+
+    @Test void defaultConstructorRequestsTheCurrentUtcBudget() {
+        LocalDate before = LocalDate.now(java.time.ZoneOffset.UTC);
+        java.util.List<LocalDate> queried = new java.util.ArrayList<>();
+        ViewBudgetProgressBudgetDataAccessInterface current = new ViewBudgetProgressBudgetDataAccessInterface() {
+            @Override public BigDecimal getDailyLimit(String user) { throw new AssertionError("Use dated lookup"); }
+            @Override public BigDecimal getDailyLimit(String user, LocalDate date) {
+                queried.add(date);
+                return BigDecimal.TEN;
+            }
+        };
+        new ViewBudgetProgressInteractor(transactions, current, result).execute();
+        LocalDate after = LocalDate.now(java.time.ZoneOffset.UTC);
+        assertNull(result.error);
+        assertTrue(result.data.getDate().equals(before) || result.data.getDate().equals(after));
+        assertEquals(java.util.List.of(result.data.getDate(), result.data.getDate().plusDays(1)), queried);
     }
 
     @Test void defaultConstructorUsesTheSystemClock() {

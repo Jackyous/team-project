@@ -104,6 +104,42 @@ class TransactionHistoryInteractorTest {
         assertEquals("Could not load transaction history. Please try again.", error);
     }
 
+    @Test void windowCrossesLeapDayAndYearBoundaryByUtcCalendarDays() {
+        add("alice", "2027-12-31", "outside", Transaction.Type.EXPENSE);
+        add("alice", "2028-01-01", "edge", Transaction.Type.EXPENSE);
+        add("alice", "2028-02-29", "leap day", Transaction.Type.INCOME);
+        add("alice", "2028-03-01", "today", Transaction.Type.EXPENSE);
+        execute("alice", Clock.fixed(Instant.parse("2028-03-01T00:01:00Z"), ZoneId.of("America/Toronto")));
+        assertEquals(LocalDate.of(2028, 1, 1), result.getFromDate());
+        assertEquals(LocalDate.of(2028, 3, 1), result.getToDate());
+        assertEquals(List.of("today", "leap day", "edge"), descriptions());
+        assertThrows(UnsupportedOperationException.class, () -> result.getEntries().clear());
+        assertEquals(4, store.getTransactions("alice").size());
+    }
+
+    @Test void defaultConstructorUsesTodaysUtcWindow() {
+        users.setCurrentUsername("alice");
+        LocalDate before = LocalDate.now(java.time.ZoneOffset.UTC);
+        new TransactionHistoryInteractor(store, presenter).execute();
+        LocalDate after = LocalDate.now(java.time.ZoneOffset.UTC);
+        assertNull(error);
+        assertTrue(result.getToDate().equals(before) || result.getToDate().equals(after));
+        assertEquals(result.getToDate().minusDays(60), result.getFromDate());
+        assertTrue(result.getEntries().isEmpty());
+    }
+
+    @Test void ioFailureIsNotPresentedAsEmptyHistory() {
+        TransactionHistoryDataAccessInterface broken = new TransactionHistoryDataAccessInterface() {
+            @Override public String getCurrentUsername() { return "alice"; }
+            @Override public List<Transaction> getTransactions(String user) {
+                throw new java.io.UncheckedIOException(new java.io.IOException("Offline storage"));
+            }
+        };
+        new TransactionHistoryInteractor(broken, presenter, clock).execute();
+        assertNull(result);
+        assertEquals("Could not load transaction history. Please try again.", error);
+    }
+
     private List<String> descriptions() {
         return result.getEntries().stream().map(TransactionHistoryOutputData.Entry::getDescription)
                 .collect(Collectors.toList());
