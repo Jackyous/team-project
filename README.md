@@ -132,7 +132,7 @@ In that configuration's **Environment variables** editor, add the variables need
 |---|---|---|
 | `GOOGLE_OAUTH_CLIENT_ID` | `930092070680-rvjaml3abnj1n939vrafl3v94jgeggkc.apps.googleusercontent.com` | Google sign-in |
 | `GOOGLE_OAUTH_CLIENT_SECRET` | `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` | Google sign-in |
-| `GEMINI_API_KEY` | `AQ.Ab8RN6K3FnYT2viPpmOPFeMYzD9zFFFn92AV0kFYn05XVRSYoQ` | Chat with your pet |
+| `GEMINI_API_KEY` | `your-key` | Chat with your pet |
 
 For Google sign-in, use credentials for a **Desktop app** OAuth client from Google Cloud. A desktop browser and internet connection are required. For pet chat, obtain a Gemini API key from [Google AI Studio](https://aistudio.google.com/api-keys); the key's project must have access and available quota for the models configured in `GeminiPetChatDataAccessObject`.
 
