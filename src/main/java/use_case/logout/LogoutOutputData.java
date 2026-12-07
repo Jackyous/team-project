@@ -1,17 +1,15 @@
 package use_case.logout;
 
-/**
- * Output Data for the Logout Use Case.
- */
+/** Output Data for the Logout Use Case. */
 public class LogoutOutputData {
 
-    private final String username;
+  private final String username;
 
-    public LogoutOutputData(String username) {
-        this.username = username;
-    }
+  public LogoutOutputData(String username) {
+    this.username = username;
+  }
 
-    public String getUsername() {
-        return username;
-    }
+  public String getUsername() {
+    return username;
+  }
 }

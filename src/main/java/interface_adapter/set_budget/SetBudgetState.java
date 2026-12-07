@@ -3,86 +3,82 @@ package interface_adapter.set_budget;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The state for the Set Budget View.
- */
+/** The state for the Set Budget View. */
 public class SetBudgetState {
-    private String username = "";
-    private String dailyLimit = "";
-    private String balance = "";
-    private String errorMessage = "";
-    private String successMessage = "";
-    private boolean balanceInitialized;
-    private List<SetBudgetCategoryRow> categories = new ArrayList<>();
+  private String username = "";
+  private String dailyLimit = "";
+  private String balance = "";
+  private String errorMessage = "";
+  private String successMessage = "";
+  private boolean balanceInitialized;
+  private List<SetBudgetCategoryRow> categories = new ArrayList<>();
 
+  /** Copies the existing set budget state state. */
+  public SetBudgetState(SetBudgetState copy) {
+    username = copy.username;
+    dailyLimit = copy.dailyLimit;
+    balance = copy.balance;
+    errorMessage = copy.errorMessage;
+    successMessage = copy.successMessage;
+    balanceInitialized = copy.balanceInitialized;
+    categories = new ArrayList<>(copy.categories);
+  }
 
-    public SetBudgetState(SetBudgetState copy) {
-        username = copy.username;
-        dailyLimit = copy.dailyLimit;
-        balance = copy.balance;
-        errorMessage = copy.errorMessage;
-        successMessage = copy.successMessage;
-        balanceInitialized = copy.balanceInitialized;
-        categories = new ArrayList<>(copy.categories);
-    }
+  public SetBudgetState() {}
 
-    public SetBudgetState() {
+  public String getUsername() {
+    return username;
+  }
 
-    }
+  public void setUsername(String username) {
+    this.username = username;
+  }
 
-    public String getUsername() {
-        return username;
-    }
+  public String getDailyLimit() {
+    return dailyLimit;
+  }
 
-    public void setUsername(String username) {
-        this.username = username;
-    }
+  public void setDailyLimit(String dailyLimit) {
+    this.dailyLimit = dailyLimit;
+  }
 
-    public String getDailyLimit() {
-        return dailyLimit;
-    }
+  public String getBalance() {
+    return balance;
+  }
 
-    public void setDailyLimit(String dailyLimit) {
-        this.dailyLimit = dailyLimit;
-    }
+  public void setBalance(String balance) {
+    this.balance = balance;
+  }
 
-    public String getBalance() {
-        return balance;
-    }
+  public String getErrorMessage() {
+    return errorMessage;
+  }
 
-    public void setBalance(String balance) {
-        this.balance = balance;
-    }
+  public void setErrorMessage(String errorMessage) {
+    this.errorMessage = errorMessage;
+  }
 
-    public String getErrorMessage() {
-        return errorMessage;
-    }
+  public String getSuccessMessage() {
+    return successMessage;
+  }
 
-    public void setErrorMessage(String errorMessage) {
-        this.errorMessage = errorMessage;
-    }
+  public void setSuccessMessage(String successMessage) {
+    this.successMessage = successMessage;
+  }
 
-    public String getSuccessMessage() {
-        return successMessage;
-    }
+  public boolean isBalanceInitialized() {
+    return balanceInitialized;
+  }
 
-    public void setSuccessMessage(String successMessage) {
-        this.successMessage = successMessage;
-    }
+  public void setBalanceInitialized(boolean balanceInitialized) {
+    this.balanceInitialized = balanceInitialized;
+  }
 
-    public boolean isBalanceInitialized() {
-        return balanceInitialized;
-    }
+  public List<SetBudgetCategoryRow> getCategories() {
+    return List.copyOf(categories);
+  }
 
-    public void setBalanceInitialized(boolean balanceInitialized) {
-        this.balanceInitialized = balanceInitialized;
-    }
-
-        public List<SetBudgetCategoryRow> getCategories() {
-        return List.copyOf(categories);
-    }
-
-    public void setCategories(List<SetBudgetCategoryRow> categories) {
-        this.categories = new ArrayList<>(categories);
-    }
+  public void setCategories(List<SetBudgetCategoryRow> categories) {
+    this.categories = new ArrayList<>(categories);
+  }
 }
