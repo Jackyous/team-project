@@ -110,6 +110,102 @@ Item
 ## How to Run
 [Instructions for running the program.]
 ---
+## Developer setup
+
+Requirements: JDK 11 or newer and Maven (`mvn -v` should print a version).
+
+After editing `pom.xml`, reload the Maven project in your editor (VS Code: Maven panel refresh button, or run *Java: Clean Java Language Server Workspace*; IntelliJ: right-click `pom.xml` → Maven → Reload project). Do not commit anything under `target/`.
+
+### Running the tests
+
+```bash
+mvn clean test
+```
+
+### Coverage report (JaCoCo)
+
+The project requires one unit test per interactor and 100% line coverage for `use_case` and `entity`.
+
+Generate the report:
+
+```bash
+mvn clean test -Dmaven.test.failure.ignore=true
+```
+
+Open `target/site/jacoco/index.html` in a browser, go into the `use_case` and `entity` packages, and check that **Missed Lines** is 0. Click a class to see uncovered lines in red.
+
+To list every class in those packages that still has uncovered lines (no output means full coverage):
+
+```bash
+awk -F, 'NR>1 && $2 ~ /^(use_case|entity)/ && $8>0 {print $2"."$3": "$8" lines missed"}' target/site/jacoco/jacoco.csv
+```
+
+To check that every interactor has a test file:
+
+```bash
+for f in $(find src/main/java/use_case -name '*Interactor.java'); do
+  n=$(basename "$f" .java)
+  find src/test -name "${n}*Test.java" | grep -q . || echo "No test: $n"
+done
+```
+
+Setup, if the plugin is missing from `pom.xml`: add this inside `<build><plugins>`:
+
+```xml
+<plugin>
+    <groupId>org.jacoco</groupId>
+    <artifactId>jacoco-maven-plugin</artifactId>
+    <version>0.8.12</version>
+    <executions>
+        <execution>
+            <goals><goal>prepare-agent</goal></goals>
+        </execution>
+        <execution>
+            <id>report</id>
+            <phase>test</phase>
+            <goals><goal>report</goal></goals>
+        </execution>
+    </executions>
+</plugin>
+```
+
+### Look and feel (FlatLaf)
+
+The app uses [FlatLaf](https://www.formdev.com/flatlaf/) for its light and dark themes. The theme is controlled in one place, `src/main/java/view/settings/ThemeManager.java`.
+
+Setup, if it is missing:
+
+1. Add the dependency to `pom.xml` inside `<dependencies>`:
+
+   ```xml
+   <dependency>
+       <groupId>com.formdev</groupId>
+       <artifactId>flatlaf</artifactId>
+       <version>3.5.4</version>
+   </dependency>
+   ```
+
+2. In `ThemeManager.setDarkMode`, install the theme with
+   `enabled ? FlatDarkLaf.setup() : FlatLightLaf.setup()`
+   (imports: `com.formdev.flatlaf.FlatDarkLaf` and `com.formdev.flatlaf.FlatLightLaf`).
+
+3. In `app/Main.java`, make this the first line of `main`, so JDK 24+ does not print a "restricted method" warning:
+
+   ```java
+   System.setProperty("flatlaf.useNativeLibrary", "false");
+   ```
+
+To change the accent colour, call `FlatLaf.setGlobalExtraDefaults(Map.of("@accentColor", "#2E7D32"))` before `setup()` in `ThemeManager`. For colours that must follow the theme, define a named colour with `UIManager.put("App.something", ...)` next to `App.error` and `App.success`, rather than hard-coding `new Color(...)` in a view.
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| "The import com.formdev... cannot be resolved" in the editor | Reload the Maven project, then run `mvn clean test-compile`. The terminal build is the real check. |
+| No `target/site/jacoco` folder | Tests failed and stopped the build. Add `-Dmaven.test.failure.ignore=true`. |
+| Console warning about `System::load` and restricted methods | The `System.setProperty("flatlaf.useNativeLibrary", "false")` line is missing or is not the first statement in `main`. |
+| Dependency will not download | Check your connection or VPN and rerun `mvn clean test`. Maven needs Maven Central the first time. |
+---
 ## Notes
 [Any additional project information.]
 
