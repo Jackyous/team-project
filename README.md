@@ -82,8 +82,8 @@ Item
 
 ---
 ## API Usage
-**API Name:** Sign in with Google\
-**Documentation:** [Sign in with Google](https://developers.google.com/identity/siwg)\
+**API Name:** Google OAuth\
+**Documentation:** [Google OAuth](https://developers.google.com/identity/siwg)\
 **How it is used in the program:** We will have this as an alternate sign-in option
 
 **API Name:** Dog Api\
