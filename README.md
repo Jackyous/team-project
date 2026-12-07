@@ -82,24 +82,24 @@ Item
 
 ---
 ## API Usage
-**API Name:** Sign in with Google
-**Documentation:** [Sign in with Google](https://developers.google.com/identity/siwg)
+**API Name:** Sign in with Google\
+**Documentation:** [Sign in with Google](https://developers.google.com/identity/siwg)\
 **How it is used in the program:** We will have this as an alternate sign-in option
 
-**API Name:** Dog Api
-**Documentation:** [Dog API](https://dog.ceo/dog-api/)
+**API Name:** Dog Api\
+**Documentation:** [Dog API](https://dog.ceo/dog-api/)\
 **How it is used in the program:** Give picture for user to choose the desired dog
 
-**API Name:** CATTAS
-**Documentation:** [CATTAS](https://cataas.com/)
+**API Name:** CATTAS\
+**Documentation:** [CATTAS](https://cataas.com/)\
 **How it is used in the program:** Give picture for user to choose the desired cat
 
-**API Name:** Gemini API
-**Documentation:** [Gemini API,](https://aistudio.google.com/api-keys)
+**API Name:** Gemini API\
+**Documentation:** [Gemini API,](https://aistudio.google.com/api-keys)\
 **How it is used in the program:** Users can chat with their pet
 
-**API Name:** Deck of Cards API
-**Documentation:** [Deck of Cards API](https://github.com/crobertsbmw/deckofcards)
+**API Name:** Deck of Cards API\
+**Documentation:** [Deck of Cards API](https://github.com/crobertsbmw/deckofcards)\
 **How it is used in the program:** In use case "Gamble with Coins", it allows to draw a card and generate images of cards
 
 ---
