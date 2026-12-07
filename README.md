@@ -108,15 +108,48 @@ Item
 ### Sequence Diagrams
 ---
 ## How to Run
-1. Clone or download this repository and extract it if necessary.
-2. Open the project in IntelliJ IDEA by selecting the root folder
-   containing `pom.xml`.
-3. Set the Project SDK to the Java version required by `pom.xml`.
-4. Load the project as a Maven project. If IntelliJ does not detect it
-   automatically, right-click `pom.xml` and select "Add as Maven Project".
-5. Open the Maven tool window and click "Reload All Maven Projects".
-   An internet connection is required to download the dependencies.
-6. Open the application's main class and run its `main` method.
+
+### 1. Open the project
+
+Install a JDK (Java 11 or newer), then open `pom.xml` in IntelliJ IDEA as a Maven project. Select your installed JDK under **File → Project Structure → Project SDK**, and reload Maven dependencies. You do not need the original developer's named JDK or local run configuration.
+
+### 2. Create a local run configuration
+
+Open **Run → Edit Configurations → + → Application** and set:
+
+- **Name:** `Virtual Pet`
+- **Main class:** `app.Main`
+- **Use classpath of module:** the Maven module containing `app.Main` (normally `TeamProject`)
+- **Working directory:** the project root (the folder containing `pom.xml`)
+
+Keep **Store as project file** unchecked for a configuration containing credentials.
+
+### 3. Configure optional API features
+
+In that configuration's **Environment variables** editor, add the variables needed for the features you want to use. Replace the placeholders below with your actual values; do not enter quotation marks around the values in the editor.
+
+| Variable | Value to supply | Feature |
+|---|---|---|
+| `GOOGLE_OAUTH_CLIENT_ID` | `930092070680-rvjaml3abnj1n939vrafl3v94jgeggkc.apps.googleusercontent.com` | Google sign-in |
+| `GOOGLE_OAUTH_CLIENT_SECRET` | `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` | Google sign-in |
+| `GEMINI_API_KEY` | `AQ.Ab8RN6K3FnYT2viPpmOPFeMYzD9zFFFn92AV0kFYn05XVRSYoQ` | Chat with your pet |
+
+For Google sign-in, use credentials for a **Desktop app** OAuth client from Google Cloud. A desktop browser and internet connection are required. For pet chat, obtain a Gemini API key from [Google AI Studio](https://aistudio.google.com/api-keys); the key's project must have access and available quota for the models configured in `GeminiPetChatDataAccessObject`.
+
+Credentials are intentionally not included in this repository. If course-provided credentials are available, obtain them through the team's agreed private channel. Do not commit keys, OAuth secrets, or a run configuration containing them.
+
+The application reads these values using `System.getenv(...)`; placing them in a `.env` file alone does **not** load them. You may instead set them in your operating system's environment and restart IntelliJ so it inherits them.
+
+### 4. Start the application
+
+Click **Apply → OK**, select **Virtual Pet** in the run-configuration dropdown, and click **Run**. Use this named configuration so its environment variables are applied.
+
+- Regular signup/login and the local finance features work without these API credentials.
+- Google sign-in requires both Google OAuth variables.
+- Gemini-generated pet chat requires `GEMINI_API_KEY`; a fallback greeting alone does not confirm the API works.
+- Online pet pictures and card draws also require internet access.
+
+Account and financial data are saved locally relative to the working directory, so keep the working directory consistent between runs.
 ---
 ## Developer setup
 
@@ -213,9 +246,7 @@ To change the accent colour, call `FlatLaf.setGlobalExtraDefaults(Map.of("@accen
 | No `target/site/jacoco` folder | Tests failed and stopped the build. Add `-Dmaven.test.failure.ignore=true`. |
 | Console warning about `System::load` and restricted methods | The `System.setProperty("flatlaf.useNativeLibrary", "false")` line is missing or is not the first statement in `main`. |
 | Dependency will not download | Check your connection or VPN and rerun `mvn clean test`. Maven needs Maven Central the first time. |
----
-## Notes
-[Any additional project information.]
+
 
 
 
