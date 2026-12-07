@@ -161,6 +161,12 @@ class ViewBudgetProgressInteractorTest {
         assertMoney("5", result.data.getSpent());
     }
 
+    @Test void defaultConstructorUsesTheSystemClock() {
+        users.setCurrentUsername(null);
+        new ViewBudgetProgressInteractor(transactions, budgets, result).execute();
+        assertEquals("Please sign in to view budget progress.", result.error);
+    }
+
     static void assertMoney(String expected, BigDecimal actual) {
         assertNotNull(actual);
         assertEquals(0, new BigDecimal(expected).compareTo(actual));
