@@ -86,7 +86,7 @@ class SignupInteractorTest {
 
             @Override
             public void prepareFailView(String error) {
-                assertEquals("User already exists.", error);
+                assertEquals("Username already exists.", error);
             }
 
             @Override

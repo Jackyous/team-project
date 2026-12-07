@@ -58,6 +58,16 @@ class InteractWithPetInteractorTest {
         assertNull(output.adoptionUser);
     }
 
+    @Test void whitespaceAccountIsRejectedBeforeLookup() {
+        new InteractWithPetInteractor(user -> {
+            fail("Blank session must not access storage");
+            return null;
+        }, output).execute(new InteractWithPetInputData("  "));
+        assertEquals("Please log in first.", output.error);
+        assertNull(output.interaction);
+        assertNull(output.adoptionUser);
+    }
+
     private static class Output implements InteractWithPetOutputBoundary {
         String adoptionUser;
         InteractWithPetOutputData interaction;

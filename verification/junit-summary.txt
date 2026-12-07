@@ -1,0 +1,20 @@
+
+Thanks for using JUnit! Support its development at https://junit.org/sponsoring
+
+Dec 07, 2026 9:16:58 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+
+Test run finished after 9338 ms
+[       109 containers found      ]
+[         0 containers skipped    ]
+[       109 containers started    ]
+[         0 containers aborted    ]
+[       109 containers successful ]
+[         0 containers failed     ]
+[       474 tests found           ]
+[         0 tests skipped         ]
+[       474 tests started         ]
+[         0 tests aborted         ]
+[       474 tests successful      ]
+[         0 tests failed          ]
+

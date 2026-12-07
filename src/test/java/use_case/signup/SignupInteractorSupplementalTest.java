@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SignupInteractorSupplementalTest {
     @Test void emptyPasswordDoesNotCreateAnAccount() {
-        assertRejected(new SignupInputData("Paul", "", ""), "New password cannot be empty");
+        assertRejected(new SignupInputData("Paul", "", ""), "Password cannot be empty");
     }
 
     @Test void emptyUsernameDoesNotCreateAnAccount() {
@@ -30,7 +30,7 @@ class SignupInteractorSupplementalTest {
         new SignupInteractor(repository, presenter, new UserFactory())
                 .execute(new SignupInputData("Paul", "replacement", "replacement"));
 
-        assertEquals("User already exists.", presenter.error);
+        assertEquals("Username already exists.", presenter.error);
         assertNull(presenter.success);
         assertEquals("original", repository.get("Paul").getPassword());
     }
