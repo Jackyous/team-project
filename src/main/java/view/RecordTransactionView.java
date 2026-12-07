@@ -33,6 +33,8 @@ public class RecordTransactionView extends JPanel
     private final JTextField amountInputField = new JTextField(15);
     private final JComboBox<Transaction.Type> typeInputField =
             new JComboBox<>(Transaction.Type.values());
+    private static final String NO_CATEGORY = "No category";
+    private final JComboBox<String> categoryInputField = new JComboBox<>();
     private final JLabel messageLabel = new JLabel(" ");
     private final JTextArea descriptionInputField = new JTextArea(3, 30);
     private final JLabel descriptionCounter = new JLabel("0/200");
@@ -48,7 +50,7 @@ public class RecordTransactionView extends JPanel
 
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
-        setPreferredSize(new Dimension(550, 350));
+        setPreferredSize(new Dimension(550, 400));
 
         final JLabel title = new JLabel("Record Transaction");
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -59,6 +61,10 @@ public class RecordTransactionView extends JPanel
         final JPanel typePanel = new JPanel();
         typePanel.add(new JLabel("Type"));
         typePanel.add(typeInputField);
+
+        final JPanel categoryPanel = new JPanel();
+        categoryPanel.add(new JLabel("Category"));
+        categoryPanel.add(categoryInputField);
 
         descriptionInputField.setLineWrap(true);
         descriptionInputField.setWrapStyleWord(true);
@@ -84,10 +90,11 @@ public class RecordTransactionView extends JPanel
         add(title);
         add(amountPanel);
         add(typePanel);
+        add(categoryPanel);
         add(descriptionPanel);
         add(messagePanel);
         add(buttons);
-        for (JPanel panel : new JPanel[]{amountPanel, typePanel, messagePanel, buttons}) {
+        for (JPanel panel : new JPanel[]{amountPanel, typePanel, categoryPanel, messagePanel, buttons}) {
             panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, panel.getPreferredSize().height));
         }
         for (Component component : getComponents()) {
@@ -133,12 +140,22 @@ public class RecordTransactionView extends JPanel
             if (!updatingFields) {
                 recordTransactionViewModel.getState().setType(
                         (Transaction.Type) typeInputField.getSelectedItem());
+                updateCategoryEnabled();
+            }
+        });
+
+        categoryInputField.addActionListener(event -> {
+            if (!updatingFields) {
+                final String chosen = (String) categoryInputField.getSelectedItem();
+                recordTransactionViewModel.getState().setCategory(
+                        chosen == null || NO_CATEGORY.equals(chosen) ? "" : chosen);
             }
         });
 
         saveButton.addActionListener(event -> {
             final RecordTransactionState state = recordTransactionViewModel.getState();
-            recordTransactionController.execute(state.getAmount(), state.getType(), state.getDescription());
+            recordTransactionController.execute(state.getAmount(), state.getType(),
+                    state.getDescription(), state.getCategory());
         });
 
         this.recordTransactionViewModel.addListener(this);
@@ -161,9 +178,13 @@ public class RecordTransactionView extends JPanel
                 descriptionInputField.setText(state.getDescription());
             }
             typeInputField.setSelectedItem(state.getType());
+            refreshCategoryChoices(state);
         } finally {
             updatingFields = false;
         }
+
+        updateCategoryEnabled();
+
         updateDescriptionCounter();
 
         if (state.getError() != null) {
@@ -184,6 +205,32 @@ public class RecordTransactionView extends JPanel
         descriptionCounter.setText(count + "/" + TransactionDescription.MAX_LENGTH);
         view.settings.ThemeManager.setMessageColor(descriptionCounter,
                 count > TransactionDescription.MAX_LENGTH ? "App.error" : "Label.foreground");
+    }
+
+    /** Rebuilds the dropdown only when the list changed, so a typing user's selection is not disturbed. */
+    private void refreshCategoryChoices(RecordTransactionState state) {
+        final java.util.List<String> wanted = new java.util.ArrayList<>();
+        wanted.add(NO_CATEGORY);
+        wanted.addAll(state.getCategoryNames());
+
+        final java.util.List<String> current = new java.util.ArrayList<>();
+        for (int i = 0; i < categoryInputField.getItemCount(); i++) {
+            current.add(categoryInputField.getItemAt(i));
+        }
+        if (!current.equals(wanted)) {
+            categoryInputField.removeAllItems();
+            for (String name : wanted) {
+                categoryInputField.addItem(name);
+            }
+        }
+        categoryInputField.setSelectedItem(
+                state.getCategory().isEmpty() ? NO_CATEGORY : state.getCategory());
+    }
+
+    /** Categories only apply to expenses. */
+    private void updateCategoryEnabled() {
+        categoryInputField.setEnabled(
+                recordTransactionViewModel.getState().getType() == Transaction.Type.EXPENSE);
     }
 
     public void setRecordTransactionController(

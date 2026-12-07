@@ -2,6 +2,8 @@ package interface_adapter.record_transaction;
 
 import entity.Transaction;
 
+import java.util.List;
+
 /**
  * The state for the Record Transaction View Model.
  */
@@ -12,6 +14,24 @@ public class RecordTransactionState {
     private Transaction.Type type = Transaction.Type.EXPENSE;
     private String error;
     private String successMessage;
+    private List<String> categoryNames = List.of();
+    private String category = "";   // "" means "No category"
+
+    public List<String> getCategoryNames() {
+        return categoryNames;
+    }
+
+    public void setCategoryNames(List<String> categoryNames) {
+        this.categoryNames = categoryNames == null ? List.of() : List.copyOf(categoryNames);
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category == null ? "" : category;
+    }
 
     public String getDescription() {
         return description;

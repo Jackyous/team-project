@@ -49,6 +49,32 @@ class RecordTransactionInteractorTest {
         execute(new RecordTransactionInputData("12.50", Transaction.Type.INCOME, "Gift"));
         assertRejected();
     }
+
+    @Test void expenseKeepsKnownCategoryWithStoredSpelling() {
+        execute(new RecordTransactionInputData("5", Transaction.Type.EXPENSE, "Lunch", " food "));
+        assertEquals(1, result.successes);
+        assertEquals("Food", store.saved.getCategory());
+    }
+    @Test void expenseWithBlankCategoryIsUncategorized() {
+        execute(new RecordTransactionInputData("5", Transaction.Type.EXPENSE, "Lunch", ""));
+        assertEquals(1, result.successes);
+        assertEquals("", store.saved.getCategory());
+    }
+    @Test void unknownCategoryIsRejectedWithoutSaving() {
+        execute(new RecordTransactionInputData("5", Transaction.Type.EXPENSE, "Rent", "Rent"));
+        assertRejected();
+    }
+    @Test void incomeIgnoresCategoryEvenIfUnknown() {
+        execute(new RecordTransactionInputData("5", Transaction.Type.INCOME, "Gift", "Rent"));
+        assertEquals(1, result.successes);
+        assertEquals("", store.saved.getCategory());
+    }
+    @Test void categoryRemovedSinceTheScreenOpenedIsRejected() {
+        store.categories = java.util.List.of();
+        execute(new RecordTransactionInputData("5", Transaction.Type.EXPENSE, "Lunch", "Food"));
+        assertRejected();
+    }
+
     private void execute(RecordTransactionInputData input) {
         new RecordTransactionInteractor(store, result, clock).execute(input);
     }
@@ -69,7 +95,9 @@ class RecordTransactionInteractorTest {
         int attempts;
         boolean failSave;
         Transaction saved;
+        java.util.List<String> categories = java.util.List.of("Food", "Fun");
         @Override public String getCurrentUsername() { return username; }
+        @Override public java.util.List<String> getCategoryNames(String user) { return categories; }
         @Override public void save(String user, Transaction transaction) throws IOException {
             attempts++;
             if (failSave) { throw new IOException("disk unavailable"); }

@@ -20,9 +20,14 @@ public class RecordTransactionController {
         execute(amount, type, "");
     }
 
-    public void execute(String amount, Transaction.Type type, String description) {
+        public void execute(String amount, Transaction.Type type, String description) {
+        execute(amount, type, description, "");
+    }
+
+    public void execute(String amount, Transaction.Type type, String description,
+                        String category) {
         final RecordTransactionInputData inputData =
-                new RecordTransactionInputData(amount, type, description);
+                new RecordTransactionInputData(amount, type, description, category);
 
         recordTransactionInteractor.execute(inputData);
     }

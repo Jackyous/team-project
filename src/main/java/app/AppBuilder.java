@@ -40,10 +40,13 @@ import interface_adapter.set_budget.SetBudgetState;
 import interface_adapter.set_budget.SetBudgetViewModel;
 import interface_adapter.set_budget.SetBudgetCategoryRow;
 
+
 import interface_adapter.adopt_pet.AdoptPetViewModel;
 import interface_adapter.interact_with_pet.InteractWithPetController;
 import interface_adapter.interact_with_pet.InteractWithPetPresenter;
 import interface_adapter.interact_with_pet.InteractWithPetViewModel;
+import interface_adapter.load_categories.LoadCategoriesController;
+import interface_adapter.load_categories.LoadCategoriesPresenter;
 import interface_adapter.get_pet_picture.GetPetPictureController;
 import interface_adapter.get_pet_picture.GetPetPicturePresenter;
 import interface_adapter.adopt_pet.AdoptPetController;
@@ -84,6 +87,8 @@ import use_case.set_budget.SetBudgetInteractor;
 import use_case.set_budget.SetBudgetOutputBoundary;
 
 import use_case.interact_with_pet.InteractWithPetInteractor;
+import use_case.load_categories.LoadCategoriesInteractor;
+import use_case.load_categories.LoadCategoriesOutputBoundary;
 import use_case.get_pet_picture.GetPetPictureInteractor;
 import use_case.get_pet_picture.GetPetPictureOutputBoundary;
 import use_case.adopt_pet.AdoptPetInteractor;
@@ -91,6 +96,8 @@ import use_case.purchase_pet_item.PurchasePetItemInteractor;
 import use_case.open_pet_shop.OpenPetShopInteractor;
 import use_case.use_pet_item.UsePetItemInteractor;
 import use_case.frisbee_game.FrisbeeGameInteractor;
+import use_case.load_categories.LoadCategoriesInteractor;
+import use_case.load_categories.LoadCategoriesOutputBoundary;
 
 import view.LoggedInView;
 import view.LoginView;
@@ -482,9 +489,15 @@ public class AppBuilder {
 
         recordTransactionView.setRecordTransactionController(controller);
 
+        final LoadCategoriesOutputBoundary loadPresenter =
+                new LoadCategoriesPresenter(recordTransactionViewModel);
+        final LoadCategoriesController loadCategoriesController = new LoadCategoriesController(
+                new LoadCategoriesInteractor(transactionDataAccessObject, loadPresenter));
+
         loggedInView.setShowRecordTransaction(() -> {
             // Start with a fresh form whenever this screen opens.
             recordTransactionViewModel.setState(new RecordTransactionState());
+            loadCategoriesController.execute();
             recordTransactionViewModel.notifyStateChanged();
 
             viewManagerModel.setState(RecordTransactionViewModel.VIEW_NAME);
