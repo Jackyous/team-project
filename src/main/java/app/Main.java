@@ -5,9 +5,10 @@ import javax.swing.SwingUtilities;
 
 /** Starts the Swing application on the event dispatch thread. */
 public class Main {
-  public static void main(String[] args) {
-    SwingUtilities.invokeLater(Main::showApplication);
-  }
+    public static void main(String[] args) {
+      System.setProperty("flatlaf.useNativeLibrary", "false");
+      SwingUtilities.invokeLater(Main::showApplication);
+    }
 
   private static void showApplication() {
     AppBuilder appBuilder = new AppBuilder();
