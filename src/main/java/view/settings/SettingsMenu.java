@@ -29,6 +29,7 @@ public final class SettingsMenu {
             "GAMBLING",
             "- You can win reward coins from gambling",
             "- Note that you can also get broken from it, be careful",
+            "",
             "SETTINGS",
             "- Dark mode changes the colours of the app.",
             "- Background music turns the music on or off.");
