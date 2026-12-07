@@ -1,4 +1,5 @@
 package interface_adapter.view_budget_progress;
+import use_case.view_budget_progress.CategorySpending;
 import use_case.view_budget_progress.ViewBudgetProgressOutputBoundary;
 import use_case.view_budget_progress.ViewBudgetProgressOutputData;
 import java.math.BigDecimal;
@@ -19,6 +20,22 @@ public class ViewBudgetProgressPresenter implements ViewBudgetProgressOutputBoun
                 + (over ? "\nOver budget: " : "\nRemaining: ")
                 + money(data.getRemaining().abs())
                 + "\nBudget used: " + data.getPercentage().toPlainString() + "%";
+
+        if (!data.getCategories().isEmpty()) {
+            message += "\nSpending by category:";
+            for (CategorySpending category : data.getCategories()) {
+                BigDecimal left = category.getAllocation().subtract(category.getSpent());
+                message += "\n  " + category.getName() + ": " + money(category.getSpent())
+                        + " of " + money(category.getAllocation())
+                        + (left.signum() < 0
+                        ? " (" + money(left.abs()) + " over)"
+                        : " (" + money(left) + " left)");
+            }
+            if (data.getUncategorizedSpent().signum() > 0) {
+                message += "\n  Uncategorized: " + money(data.getUncategorizedSpent());
+            }
+        }
+
         BigDecimal tomorrowLimit = data.getTomorrowLimit();
         if (tomorrowLimit != null && tomorrowLimit.compareTo(data.getLimit()) != 0) {
             message += "\nBudget from " + data.getDate().plusDays(1) + " (UTC): "

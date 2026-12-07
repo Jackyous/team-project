@@ -3,6 +3,7 @@ package use_case.view_budget_progress;
 import data_access.InMemoryTransactionDataAccessObject;
 import data_access.InMemoryUserDataAccessObject;
 import entity.Transaction;
+import entity.BudgetCategory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -18,6 +19,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -29,6 +31,7 @@ class ViewBudgetProgressInteractorTest {
     private final InMemoryUserDataAccessObject users = new InMemoryUserDataAccessObject();
     private final InMemoryTransactionDataAccessObject transactions = new InMemoryTransactionDataAccessObject(users);
     private final Map<LocalDate, BigDecimal> limits = new HashMap<>();
+    private List<BudgetCategory> categories = List.of();
     private final Result result = new Result();
     private final ViewBudgetProgressBudgetDataAccessInterface budgets = new ViewBudgetProgressBudgetDataAccessInterface() {
         @Override public BigDecimal getDailyLimit(String username) {
@@ -38,6 +41,9 @@ class ViewBudgetProgressInteractorTest {
         @Override public BigDecimal getDailyLimit(String username, LocalDate date) {
             assertEquals("alice", username);
             return limits.get(date);
+        }
+        @Override public List<BudgetCategory> getCategories(String username) {
+            return categories;
         }
     };
 
@@ -124,6 +130,35 @@ class ViewBudgetProgressInteractorTest {
         new ViewBudgetProgressInteractor(broken, budgets, result, clock).execute();
         assertNull(result.data);
         assertEquals("Could not load budget progress. Please try again.", result.error);
+    }
+
+        @Test void breaksTodaysExpensesDownByCategoryAndKeepsTheRestUncategorized() {
+        categories = List.of(new BudgetCategory("Food", new BigDecimal("40")),
+                new BudgetCategory("Fun", new BigDecimal("20")));
+        transactions.save("alice", new Transaction(new BigDecimal("12.50"), Transaction.Type.EXPENSE, today, "Lunch", "Food"));
+        transactions.save("alice", new Transaction(new BigDecimal("2.50"), Transaction.Type.EXPENSE, today, "Snack", "food"));
+        transactions.save("alice", new Transaction(new BigDecimal("25"), Transaction.Type.EXPENSE, today, "Movie", "Fun"));
+        transactions.save("alice", new Transaction(new BigDecimal("3"), Transaction.Type.EXPENSE, today, "Gum"));
+        transactions.save("alice", new Transaction(new BigDecimal("4"), Transaction.Type.EXPENSE, today, "Rent bit", "Rent"));
+        transactions.save("alice", new Transaction(new BigDecimal("99"), Transaction.Type.EXPENSE, today.minusDays(1), "Old", "Food"));
+        transactions.save("alice", new Transaction(new BigDecimal("500"), Transaction.Type.INCOME, today, "Pay", "Food"));
+
+        execute();
+
+        assertNull(result.error);
+        assertEquals(2, result.data.getCategories().size());
+        assertEquals("Food", result.data.getCategories().get(0).getName());
+        assertMoney("15", result.data.getCategories().get(0).getSpent());
+        assertMoney("25", result.data.getCategories().get(1).getSpent());
+        assertMoney("7", result.data.getUncategorizedSpent());
+        assertMoney("47", result.data.getSpent());
+    }
+
+    @Test void noCategoriesMeansNoBreakdown() {
+        transactions.save("alice", new Transaction(new BigDecimal("5"), Transaction.Type.EXPENSE, today, "Lunch", "Food"));
+        execute();
+        assertTrue(result.data.getCategories().isEmpty());
+        assertMoney("5", result.data.getSpent());
     }
 
     static void assertMoney(String expected, BigDecimal actual) {

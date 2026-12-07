@@ -2,9 +2,11 @@ package interface_adapter.view_budget_progress;
 
 import org.junit.jupiter.api.Test;
 import use_case.view_budget_progress.ViewBudgetProgressOutputData;
+import use_case.view_budget_progress.CategorySpending;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ViewBudgetProgressPresenterTest {
@@ -61,5 +63,31 @@ class ViewBudgetProgressPresenterTest {
         assertTrue(model.getState().isError());
         present("0", "100", "0.0", "100");
         assertFalse(model.getState().isError());
+    }
+
+    @Test void showsSpendingByCategoryWithLeftOverAndUncategorized() {
+        presenter.prepareSuccessView(new ViewBudgetProgressOutputData(day, new BigDecimal("100"),
+                new BigDecimal("47"), new BigDecimal("53"), new BigDecimal("47.0"),
+                new BigDecimal("100"),
+                List.of(new CategorySpending("Food", new BigDecimal("40"), new BigDecimal("15")),
+                        new CategorySpending("Fun", new BigDecimal("20"), new BigDecimal("25"))),
+                new BigDecimal("7")));
+        String message = model.getState().getMessage();
+        assertTrue(message.contains("Spending by category:"));
+        assertTrue(message.contains("Food: 15.00 of 40.00 (25.00 left)"));
+        assertTrue(message.contains("Fun: 25.00 of 20.00 (5.00 over)"));
+        assertTrue(message.contains("Uncategorized: 7.00"));
+    }
+
+    @Test void hidesCategorySectionWithoutCategoriesAndHidesZeroUncategorized() {
+        present("5", "95", "5.0", "100");
+        assertFalse(model.getState().getMessage().contains("Spending by category"));
+
+        presenter.prepareSuccessView(new ViewBudgetProgressOutputData(day, new BigDecimal("100"),
+                new BigDecimal("15"), new BigDecimal("85"), new BigDecimal("15.0"),
+                new BigDecimal("100"),
+                List.of(new CategorySpending("Food", new BigDecimal("40"), new BigDecimal("15"))),
+                BigDecimal.ZERO));
+        assertFalse(model.getState().getMessage().contains("Uncategorized"));
     }
 }
