@@ -108,7 +108,15 @@ Item
 ### Sequence Diagrams
 ---
 ## How to Run
-[Instructions for running the program.]
+1. Clone or download this repository and extract it if necessary.
+2. Open the project in IntelliJ IDEA by selecting the root folder
+   containing `pom.xml`.
+3. Set the Project SDK to the Java version required by `pom.xml`.
+4. Load the project as a Maven project. If IntelliJ does not detect it
+   automatically, right-click `pom.xml` and select "Add as Maven Project".
+5. Open the Maven tool window and click "Reload All Maven Projects".
+   An internet connection is required to download the dependencies.
+6. Open the application's main class and run its `main` method.
 ---
 ## Developer setup
 
