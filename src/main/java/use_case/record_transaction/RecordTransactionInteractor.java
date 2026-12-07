@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.List;
 
 /**
  * The Record Transaction Interactor.
@@ -61,13 +62,23 @@ public class RecordTransactionInteractor
             return;
         }
 
+        final String category;
+        try {
+            category = resolveCategory(accountId, inputData);
+        }
+        catch (IllegalArgumentException exception) {
+            transactionPresenter.prepareFailView(exception.getMessage());
+            return;
+        }
+
         final Transaction transaction;
         try {
             transaction = new Transaction(
                     amount,
                     inputData.getType(),
                     LocalDate.now(clock),
-                    TransactionDescription.requireValid(inputData.getDescription()));
+                    TransactionDescription.requireValid(inputData.getDescription()),
+                    category);
         }
         catch (IllegalArgumentException exception) {
             transactionPresenter.prepareFailView(exception.getMessage());
@@ -84,5 +95,22 @@ public class RecordTransactionInteractor
         }
 
         transactionPresenter.prepareSuccessView();
+    }
+
+    /** Income never has a category. An expense's category must be one the user has set. */
+    private String resolveCategory(String accountId, RecordTransactionInputData inputData) {
+        final String chosen = inputData.getCategory() == null
+                ? "" : inputData.getCategory().strip();
+        if (inputData.getType() != Transaction.Type.EXPENSE || chosen.isEmpty()) {
+            return "";
+        }
+        final List<String> allowed = transactionDataAccess.getCategoryNames(accountId);
+        for (String name : allowed) {
+            if (name.equalsIgnoreCase(chosen)) {
+                return name;
+            }
+        }
+        throw new IllegalArgumentException(
+                "\"" + chosen + "\" is not one of your budget categories.");
     }
 }

@@ -240,11 +240,15 @@ public class FileBudgetDataAccessObject implements SetBudgetDataAccessInterface,
         if (!entry.has("transactions")) {
             entry.put("transactions", new JSONArray());
         }
-        entry.getJSONArray("transactions").put(new JSONObject()
-                .put("amount", transaction.getAmount().toPlainString())
-                .put("type", transaction.getType().name())
-                .put("date", transaction.getDate().toString())
-                .put("description", transaction.getDescription()));
+        JSONObject record = new JSONObject()
+            .put("amount", transaction.getAmount().toPlainString())
+            .put("type", transaction.getType().name())
+            .put("date", transaction.getDate().toString())
+            .put("description", transaction.getDescription());
+        if (!transaction.getCategory().isEmpty()) {
+            record.put("category", transaction.getCategory());
+        }
+        entry.getJSONArray("transactions").put(record);
         commit(next);
     }
 
@@ -254,10 +258,11 @@ public class FileBudgetDataAccessObject implements SetBudgetDataAccessInterface,
         if (records != null) {
             for (int i = 0; i < records.length(); i++) {
                 JSONObject record = records.getJSONObject(i);
-                result.add(new Transaction(new BigDecimal(record.getString("amount")),
+                            result.add(new Transaction(new BigDecimal(record.getString("amount")),
                         Transaction.Type.valueOf(record.getString("type")),
                         LocalDate.parse(record.getString("date")),
-                        record.isNull("description") ? "" : record.getString("description")));
+                        record.isNull("description") ? "" : record.getString("description"),
+                        record.optString("category", "")));
             }
         }
         return result;

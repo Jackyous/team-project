@@ -3,10 +3,13 @@ package view.settings;
 import java.awt.Window;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
-import javax.swing.UnsupportedLookAndFeelException;
 import javax.swing.plaf.ColorUIResource;
 import javax.swing.plaf.metal.DefaultMetalTheme;
-import javax.swing.plaf.metal.MetalLookAndFeel;
+
+import com.formdev.flatlaf.FlatDarkLaf;
+import com.formdev.flatlaf.FlatLightLaf;
+import com.formdev.flatlaf.FlatLaf;
+import java.util.Map;
 import java.util.prefs.Preferences;
 import javax.swing.JComponent;
 import java.awt.Component;
@@ -25,14 +28,17 @@ public final class ThemeManager {
     }
 
     public static void setDarkMode(boolean enabled) {
-        MetalLookAndFeel.setCurrentTheme(
-                enabled ? new DarkTheme() : new DefaultMetalTheme());
+        UIManager.put("Button.arc", 12);
+        UIManager.put("Component.arc", 12);
+        UIManager.put("TextComponent.arc", 8);
+        FlatLaf.setGlobalExtraDefaults(Map.of(
+                "@accentColor", "#2E7D32",
+                "@background", enabled ? "#1B2420" : "#F4F8F5",
+                "Button.arc", "12"));
 
-        try {
-            UIManager.setLookAndFeel(new MetalLookAndFeel());
-        } catch (UnsupportedLookAndFeelException exception) {
-            throw new IllegalStateException(
-                    "Unable to change the theme.", exception);
+        final boolean installed = enabled ? FlatDarkLaf.setup() : FlatLightLaf.setup();
+        if (!installed) {
+            throw new IllegalStateException("Unable to change the theme.");
         }
 
         darkMode = enabled;
