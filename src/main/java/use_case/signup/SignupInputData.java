@@ -1,29 +1,28 @@
 package use_case.signup;
 
-/**
- * The Input Data for the Signup Use Case.
- */
+/** The Input Data for the Signup Use Case. */
 public class SignupInputData {
 
-    private final String username;
-    private final String password;
-    private final String repeatPassword;
+  private final String username;
+  private final String password;
+  private final String repeatPassword;
 
-    public SignupInputData(String username, String password, String repeatPassword) {
-        this.username = username;
-        this.password = password;
-        this.repeatPassword = repeatPassword;
-    }
+  /** Creates a signup input data value from the supplied fields. */
+  public SignupInputData(String username, String password, String repeatPassword) {
+    this.username = username;
+    this.password = password;
+    this.repeatPassword = repeatPassword;
+  }
 
-    String getUsername() {
-        return username;
-    }
+  String getUsername() {
+    return username;
+  }
 
-    String getPassword() {
-        return password;
-    }
+  String getPassword() {
+    return password;
+  }
 
-    public String getRepeatPassword() {
-        return repeatPassword;
-    }
+  public String getRepeatPassword() {
+    return repeatPassword;
+  }
 }

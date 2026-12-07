@@ -5,34 +5,35 @@ import interface_adapter.interact_with_pet.InteractWithPetViewModel;
 import use_case.use_pet_item.UsePetItemOutputBoundary;
 import use_case.use_pet_item.UsePetItemOutputData;
 
+/** Converts use pet item results into state for the view. */
 public class UsePetItemPresenter implements UsePetItemOutputBoundary {
 
-    private final InteractWithPetViewModel viewModel;
+  private final InteractWithPetViewModel viewModel;
 
-    public UsePetItemPresenter(InteractWithPetViewModel viewModel) {
-        this.viewModel = viewModel;
-    }
+  public UsePetItemPresenter(InteractWithPetViewModel viewModel) {
+    this.viewModel = viewModel;
+  }
 
-    @Override
-    public void prepareSuccessView(UsePetItemOutputData outputData) {
-        InteractWithPetState state = viewModel.getState();
+  @Override
+  public void prepareSuccessView(UsePetItemOutputData outputData) {
+    InteractWithPetState state = viewModel.getState();
 
-        state.setHunger(outputData.getHunger());
-        state.setHappiness(outputData.getHappiness());
-        state.setHealth(outputData.getHealth());
-        state.setErrorMessage("");
+    state.setHunger(outputData.getHunger());
+    state.setHappiness(outputData.getHappiness());
+    state.setHealth(outputData.getHealth());
+    state.setErrorMessage("");
 
-        viewModel.setState(state);
-        viewModel.notifyStateChanged();
-    }
+    viewModel.setState(state);
+    viewModel.notifyStateChanged();
+  }
 
-    @Override
-    public void prepareFailView(String errorMessage) {
-        InteractWithPetState state = viewModel.getState();
+  @Override
+  public void prepareFailView(String errorMessage) {
+    InteractWithPetState state = viewModel.getState();
 
-        state.setErrorMessage(errorMessage);
+    state.setErrorMessage(errorMessage);
 
-        viewModel.setState(state);
-        viewModel.notifyStateChanged();
-    }
+    viewModel.setState(state);
+    viewModel.notifyStateChanged();
+  }
 }
