@@ -1,0 +1,48 @@
+package interfaceadapter.earnrewardcoins;
+
+import usecase.earnrewardcoins.EarnRewardCoinsOutputBoundary;
+import usecase.earnrewardcoins.EarnRewardCoinsOutputData;
+import usecase.earnrewardcoins.EarnRewardCoinsStatusOutputBoundary;
+
+/** Converts earn reward coins results into state for the view. */
+public class EarnRewardCoinsPresenter
+    implements EarnRewardCoinsOutputBoundary, EarnRewardCoinsStatusOutputBoundary {
+  private final EarnRewardCoinsViewModel viewModel;
+
+  public EarnRewardCoinsPresenter(EarnRewardCoinsViewModel viewModel) {
+    this.viewModel = viewModel;
+  }
+
+  @Override
+  public void prepareSuccessView(EarnRewardCoinsOutputData outputData) {
+    EarnRewardCoinsState state = viewModel.getState();
+    state.setCoinBalance(outputData.getNewBalance());
+    state.setMessage("You earned " + outputData.getCoinsEarned() + " coins!");
+    state.setEligible(false);
+    state.setError("");
+    state.setRewardClaimed(true);
+    viewModel.firePropertyChanged();
+  }
+
+  @Override
+  public void prepareFailView(String errorMessage) {
+    EarnRewardCoinsState state = viewModel.getState();
+    state.setMessage("");
+    state.setError(errorMessage);
+    viewModel.firePropertyChanged();
+  }
+
+  @Override
+  public void presentStatus(int balance, boolean eligible, boolean alreadyClaimed, String message) {
+
+    EarnRewardCoinsState state = viewModel.getState();
+
+    state.setCoinBalance(balance);
+    state.setEligible(eligible);
+    state.setRewardClaimed(alreadyClaimed);
+    state.setMessage(message);
+    state.setError("");
+
+    viewModel.firePropertyChanged();
+  }
+}
