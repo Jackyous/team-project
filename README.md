@@ -30,7 +30,7 @@ As a user, I want to access virtual store so that I can buy stuffs with rewarded
 ### User Story 4
 As a user, I want to see my spending summary by category so that I can understand where my money goes and check how much money I have left before reaching my budget
 ### User Story 5
-As a user, I want to get rewarded if my spending is under the daily budget limit
+As a user, I want to get rewarded to buy foods and medicines to my pet
 ### User Story 6
 As a user, I want my pet’s condition to change over time collasped, so feeling that the pet need me to take care of
 ### User Story 7
@@ -93,6 +93,10 @@ Item
 **API Name:** CATTAS
 **Documentation:** [CATTAS] (https://cataas.com/)
 **How it is used in the program:** (Give picture for user to choose the desired cat)
+
+**API Name:** Gemini API
+**Documentation:** [Gemini API,] (https://aistudio.google.com/api-keys)
+**How it is used in the program:** (Users can chat with their pet)
 ---
 ## Design Diagrams
 ### UML Class Diagram

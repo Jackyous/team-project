@@ -43,6 +43,8 @@ public class InteractWithPetView extends JPanel
 
         buildLayout();
         stateChanged();
+
+        KeyShortcuts.bindEscape(this, backButton);
     }
 
     private void buildLayout() {

@@ -38,6 +38,7 @@ import interface_adapter.set_budget.SetBudgetController;
 import interface_adapter.set_budget.SetBudgetPresenter;
 import interface_adapter.set_budget.SetBudgetState;
 import interface_adapter.set_budget.SetBudgetViewModel;
+import interface_adapter.set_budget.SetBudgetCategoryRow;
 
 import interface_adapter.adopt_pet.AdoptPetViewModel;
 import interface_adapter.interact_with_pet.InteractWithPetController;
@@ -109,9 +110,12 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.concurrent.ExecutionException;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
 
 import data_access.EarnRewardCoinsDataAccessObject;
 import entity.Wallet;
+import entity.BudgetCategory;
 
 import interface_adapter.earn_reward_coins.EarnRewardCoinsController;
 import interface_adapter.earn_reward_coins.EarnRewardCoinsPresenter;
@@ -690,6 +694,14 @@ public class AppBuilder {
                 // Balance setup is complete; no starting amount is requested.
                 state.setBalance("");
             }
+
+            final List<SetBudgetCategoryRow> rows = new ArrayList<>();
+            for (BudgetCategory category : budgetDataAccessObject.getCategories(username)) {
+                rows.add(new SetBudgetCategoryRow(
+                        category.getName(), category.getAllocation().toPlainString()));
+            }
+            
+            state.setCategories(rows);
 
             setBudgetViewModel.setState(state);
             setBudgetViewModel.notifyStateChanged();

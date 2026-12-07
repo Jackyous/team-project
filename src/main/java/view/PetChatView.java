@@ -5,6 +5,7 @@ import interface_adapter.chat_with_pet.PetChatViewModel;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.KeyEvent;
 import java.util.function.Consumer;
 
 public class PetChatView extends JPanel {
@@ -42,6 +43,8 @@ public class PetChatView extends JPanel {
 
         viewModel.addListener(this::refresh);
         refresh();
+
+        KeyShortcuts.bindLetter(this, KeyEvent.VK_C, clearButton);
     }
 
     /** The action receives the trimmed, non-empty message. Enter also sends. */

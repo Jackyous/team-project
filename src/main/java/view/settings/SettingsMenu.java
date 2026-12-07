@@ -1,5 +1,7 @@
 package view.settings;
 
+import view.KeyShortcuts;
+
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.concurrent.ExecutionException;
@@ -27,6 +29,7 @@ public final class SettingsMenu {
             "GAMBLING",
             "- You can win reward coins from gambling",
             "- Note that you can also get broken from it, be careful",
+            "",
             "SETTINGS",
             "- Dark mode changes the colours of the app.",
             "- Background music turns the music on or off.");
@@ -102,6 +105,8 @@ public final class SettingsMenu {
         settings.addSeparator();
         settings.add(instructions);
         menuBar.add(settings);
+
+        Runnable removeTabShortcut = KeyShortcuts.bindTabToMenu(window, settings);
 
         window.addWindowListener(new WindowAdapter() {
             @Override

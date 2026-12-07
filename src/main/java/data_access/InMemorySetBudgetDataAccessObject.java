@@ -6,11 +6,13 @@ import java.util.Map;
 
 import entity.Budget;
 import entity.Wallet;
+import entity.BudgetCategory;
 import use_case.set_budget.SetBudgetDataAccessInterface;
 
 import java.time.LocalDate;
 import java.util.NavigableMap;
 import java.util.TreeMap;
+import java.util.List;
 
 /**
  * In-memory implementation of the DAO for budgets and wallets. This implementation does
@@ -22,6 +24,7 @@ public class InMemorySetBudgetDataAccessObject implements SetBudgetDataAccessInt
     private final Map<String, Wallet> wallets = new HashMap<>();
     private final Map<String, NavigableMap<LocalDate, Budget>> budgetHistory =
             new HashMap<>();
+    private final Map<String, List<BudgetCategory>> categories = new HashMap<>();
 
     @Override
     public void saveBudget(String username, Budget budget) {
@@ -42,6 +45,10 @@ public class InMemorySetBudgetDataAccessObject implements SetBudgetDataAccessInt
         return wallets.get(username);
     }
 
+    public List<BudgetCategory> getCategories(String username) {
+        return categories.getOrDefault(username, List.of());
+    }
+
     @Override
     public boolean hasBudget(String username) {
         NavigableMap<LocalDate, Budget> history =
@@ -58,6 +65,7 @@ public class InMemorySetBudgetDataAccessObject implements SetBudgetDataAccessInt
         budgetHistory.computeIfAbsent(
                         username, key -> new TreeMap<>())
                 .put(effectiveDate, budget);
+        categories.put(username, budget.getCategories());
     }
 
     @Override

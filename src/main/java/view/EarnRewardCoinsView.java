@@ -35,6 +35,8 @@ public class EarnRewardCoinsView extends JPanel{
         });
         updateView(viewModel.getState());
         controller.loadStatus(userId);
+
+        KeyShortcuts.bindEnter(this, claimButton);
     }
     private void updateView(EarnRewardCoinsState state) {
         if (state.getCoinBalance() != null) {

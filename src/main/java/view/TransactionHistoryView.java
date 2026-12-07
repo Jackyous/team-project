@@ -45,6 +45,8 @@ public final class TransactionHistoryView extends JPanel {
         back.addActionListener(event -> backAction.run());
         viewModel.addListener(this::stateChanged);
         stateChanged();
+
+        KeyShortcuts.bindEscape(this, back);
     }
 
     public void setBackAction(Runnable action) {

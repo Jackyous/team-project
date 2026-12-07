@@ -1,5 +1,9 @@
 package interface_adapter.set_budget;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import use_case.set_budget.SetBudgetCategoryInput;
 import use_case.set_budget.SetBudgetInputBoundary;
 import use_case.set_budget.SetBudgetInputData;
 
@@ -24,4 +28,14 @@ public class SetBudgetController {
 
         setBudgetUseCaseInteractor.execute(setBudgetInputData);
     }
+
+    public void execute(String username, String dailyLimit, String balance,
+                    List<SetBudgetCategoryRow> categories) {
+        final List<SetBudgetCategoryInput> rows = new ArrayList<>();
+        for (SetBudgetCategoryRow row : categories) {
+                rows.add(new SetBudgetCategoryInput(row.getName(), row.getAmount()));
+            }
+        setBudgetUseCaseInteractor.execute(
+            new SetBudgetInputData(username, dailyLimit, balance, rows));
+        }
 }

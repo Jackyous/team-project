@@ -1,8 +1,11 @@
 package use_case.set_budget;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 import entity.Budget;
+import entity.BudgetCategory;
 import entity.Wallet;
 import use_case.validation.MoneyInputValidator;
 
@@ -41,9 +44,15 @@ public class SetBudgetInteractor implements SetBudgetInputBoundary {
         String limitText = inputData.getDailyLimitText();
         String balanceText = inputData.getBalanceText();
 
-        if (isBlank(username) || isBlank(limitText)) {
+        if (isBlank(username)) {
             presenter.prepareFailView(
-                    "Username and daily budget are required.");
+                    "Username is required.");
+            return;
+        }
+
+        if (isBlank(limitText)) {
+            presenter.prepareFailView(
+                    "daily budget cannot be empty.");
             return;
         }
 
@@ -65,10 +74,19 @@ public class SetBudgetInteractor implements SetBudgetInputBoundary {
             return;
         }
 
+        List<BudgetCategory> categories;
+
+        try {
+            categories = parseCategories(inputData.getCategories());
+        } catch (IllegalArgumentException exception) {
+            presenter.prepareFailView(exception.getMessage());
+            return;
+        }
+
         Budget budget;
 
         try {
-            budget = new Budget(dailyLimit);
+            budget = new Budget(dailyLimit, categories);
         } catch (IllegalArgumentException exception) {
             presenter.prepareFailView(exception.getMessage());
             return;
@@ -110,6 +128,28 @@ public class SetBudgetInteractor implements SetBudgetInputBoundary {
                 username,
                 dailyLimit.toPlainString(),
                 wallet.getBalance().toPlainString()));
+    }
+
+    /**
+     * Turns the typed rows into categories. Completely empty rows are skipped.
+     * @throws IllegalArgumentException with a user-facing message if a row is invalid
+     */
+    private static List<BudgetCategory> parseCategories(List<SetBudgetCategoryInput> rows) {
+        final List<BudgetCategory> result = new ArrayList<>();
+        for (SetBudgetCategoryInput row : rows) {
+            final boolean noName = isBlank(row.getName());
+            final boolean noAmount = isBlank(row.getAmountText());
+            if (noName && noAmount) {
+                continue;
+            }
+            if (noName || noAmount) {
+                throw new IllegalArgumentException("Each category needs both a name and an amount.");
+            }
+            final BigDecimal allocation = MoneyInputValidator.parsePositive(
+                    row.getAmountText(), "Amount for " + row.getName().strip());
+            result.add(new BudgetCategory(row.getName(), allocation));
+        }
+        return result;
     }
 
     private static boolean isBlank(String text) {

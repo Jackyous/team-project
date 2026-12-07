@@ -25,7 +25,7 @@ public class SignupView extends JPanel implements ActionListener, SignupViewMode
 
     private final JButton signUp;
     private final JButton cancel;
-    private final JButton toLogin;
+//    private final JButton toLogin;
 
     public SignupView(SignupViewModel signupViewModel) {
         this.signupViewModel = signupViewModel;
@@ -42,8 +42,8 @@ public class SignupView extends JPanel implements ActionListener, SignupViewMode
                 new JLabel(SignupViewModel.REPEAT_PASSWORD_LABEL), repeatPasswordInputField);
 
         final JPanel buttons = new JPanel();
-        toLogin = new JButton(SignupViewModel.TO_LOGIN_BUTTON_LABEL);
-        buttons.add(toLogin);
+//        toLogin = new JButton(SignupViewModel.TO_LOGIN_BUTTON_LABEL);
+//        buttons.add(toLogin);
         signUp = new JButton(SignupViewModel.SIGNUP_BUTTON_LABEL);
         buttons.add(signUp);
         cancel = new JButton(SignupViewModel.CANCEL_BUTTON_LABEL);
@@ -66,13 +66,13 @@ public class SignupView extends JPanel implements ActionListener, SignupViewMode
                 }
         );
 
-        toLogin.addActionListener(
-                new ActionListener() {
-                    public void actionPerformed(ActionEvent evt) {
-                        signupController.switchToLoginView();
-                    }
-                }
-        );
+//        toLogin.addActionListener(
+//                new ActionListener() {
+//                    public void actionPerformed(ActionEvent evt) {
+//                        signupController.switchToLoginView();
+//                    }
+//                }
+//        );
 
         cancel.addActionListener(this);
 
@@ -87,6 +87,9 @@ public class SignupView extends JPanel implements ActionListener, SignupViewMode
         this.add(passwordInfo);
         this.add(repeatPasswordInfo);
         this.add(buttons);
+
+        KeyShortcuts.bindEscape(this, cancel);
+        KeyShortcuts.bindEnter(this, signUp);
     }
 
     private void addUsernameListener() {
