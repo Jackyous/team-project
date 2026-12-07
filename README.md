@@ -126,9 +126,9 @@ Keep **Store as project file** unchecked for a configuration containing credenti
 
 ### 3. Configure optional API features
 
-For graders: retrieve the Google OAuth credentials and the replacement Gemini API key from our **MarkUs submission**. Credential values are provided privately through MarkUs and are not included in this README or the GitHub repository.
+For graders: retrieve the Google OAuth credentials and the replacement Gemini API key from our **MarkUs submission**, with the file named **variables-for-run-config.txt**. Credential values are provided privately through MarkUs and are not included in this README or the GitHub repository.
 
-In the run configuration's **Environment variables** editor, add each variable below and paste its corresponding value from MarkUs. Do not include quotation marks or surrounding spaces.
+In the run configuration's **Environment variables** editor, add each variable below and paste its corresponding value from the text file in MarkUs submission. Do not include quotation marks or surrounding spaces.
 
 | Variable | Feature |
 |---|---|
